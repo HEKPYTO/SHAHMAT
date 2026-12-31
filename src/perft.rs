@@ -102,8 +102,7 @@ pub fn divide(board: &Board, depth: u32) -> Vec<DivideMove> {
     let mut root = MoveList::new();
     generate_legal(&mut b, &mut root);
     let mut rows = Vec::with_capacity(root.len);
-    for i in 0..root.len {
-        let mv = root.moves[i];
+    for &mv in &root.moves[..root.len] {
         let undo = make(&mut b, mv);
         let nodes = bulk_mut(&mut b, depth - 1);
         unmake(&mut b, undo, mv);
@@ -271,8 +270,7 @@ fn full_mut(b: &mut Board, depth: u32) -> u64 {
         return list.len as u64;
     }
     let mut nodes = 0u64;
-    for i in 0..list.len {
-        let mv = list.moves[i];
+    for &mv in &list.moves[..list.len] {
         // Quiet non-pawn lane (mover ids: PAWN 0, KING 5; file delta 2 is the
         // castling king step): promo and capture tests predict not-taken, the
         // class tests ride piece runs in the movelist. Captures and specials
@@ -319,8 +317,7 @@ fn full_tt(b: &mut Board, depth: u32, tt: &mut Tt) -> u64 {
     let mut list = MoveList::new();
     generate_legal(b, &mut list);
     let mut nodes = 0u64;
-    for i in 0..list.len {
-        let mv = list.moves[i];
+    for &mv in &list.moves[..list.len] {
         let undo = make(b, mv);
         nodes = nodes.saturating_add(full_tt(b, depth - 1, tt));
         unmake(b, undo, mv);
@@ -346,8 +343,7 @@ fn bulk_mut(b: &mut Board, depth: u32) -> u64 {
     let mut list = MoveList::new();
     generate_legal(b, &mut list);
     let mut nodes = 0u64;
-    for i in 0..list.len {
-        let mv = list.moves[i];
+    for &mv in &list.moves[..list.len] {
         let undo = make(b, mv);
         nodes = nodes.saturating_add(bulk_mut(b, depth - 1));
         unmake(b, undo, mv);

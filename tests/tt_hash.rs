@@ -63,9 +63,7 @@ fn hash_make_unmake_consistency() {
     let mut b = startpos();
     let mut list = MoveList::new();
     generate_legal(&mut b, &mut list);
-    let n = list.len.min(8);
-    for i in 0..n {
-        let mv = list.moves[i];
+    for &mv in &list.moves[..list.len.min(8)] {
         let before = b;
         let h0 = board_hash(&b);
         let undo = make(&mut b, mv);

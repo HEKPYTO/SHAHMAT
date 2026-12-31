@@ -483,8 +483,8 @@ pub(crate) fn resolve_san(board: &Board, san: &ParsedSan, list: &[Move]) -> Resu
         let to = mv.to();
         let bit = 1u64 << from;
         let mut piece = 8usize;
-        for i in 0..6 {
-            if board.occupancies[i] & bit != 0 {
+        for (i, &occ) in board.occupancies[..6].iter().enumerate() {
+            if occ & bit != 0 {
                 piece = i;
                 break;
             }

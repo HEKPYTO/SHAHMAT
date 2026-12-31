@@ -1966,8 +1966,7 @@ fn gen_castling(b: &Board, white: bool, occ: u64, list: &mut MoveList) {
 fn generate_legal_filter(b: &mut Board, list: &mut MoveList, white: bool) {
     let mut pseudo = MoveList::new();
     gen_for(b, white, &mut pseudo);
-    for i in 0..pseudo.len {
-        let mv = pseudo.moves[i];
+    for &mv in &pseudo.moves[..pseudo.len] {
         let undo = make(b, mv);
         if !is_in_check(b, white) {
             list.push(mv);
@@ -2010,9 +2009,9 @@ pub fn make(b: &mut Board, mv: Move) -> StateInfo {
     let mut captured: u64 = NO_CAP;
     let mut cap_sq = 64u8;
     if b.occupancies[foe_i] & to_bit != 0 {
-        for p in PAWN..=KING {
-            if b.occupancies[p] & to_bit != 0 {
-                captured = p as u64;
+        for (offset, &occ) in b.occupancies[PAWN..=KING].iter().enumerate() {
+            if occ & to_bit != 0 {
+                captured = (PAWN + offset) as u64;
                 cap_sq = to;
                 break;
             }
@@ -2567,9 +2566,9 @@ mod tests {
                 let from_bit = 1u64 << m.from();
                 let colour = colour_bb(&b, white);
                 let mut piece = 8usize;
-                for p in PAWN..=KING {
-                    if b.occupancies[p] & from_bit & colour != 0 {
-                        piece = p;
+                for (offset, &occ) in b.occupancies[PAWN..=KING].iter().enumerate() {
+                    if occ & from_bit & colour != 0 {
+                        piece = PAWN + offset;
                         break;
                     }
                 }

@@ -410,8 +410,8 @@ mod tests {
         let f = "rnbqkbnr/pppppppp/8/3Q4/4N3/8/PPPPPPPP/RNBQKBNR b Kq e3 12 1";
         let b = parse(f).expect("all-piece placement parses");
         assert_eq!(render(&b), f);
-        for i in 0..6 {
-            assert_ne!(b.occupancies[i], 0, "piece index {i} present");
+        for (i, &occ) in b.occupancies[..6].iter().enumerate() {
+            assert_ne!(occ, 0, "piece index {i} present");
         }
         assert_eq!(b.occupancies[8], b.occupancies[6] | b.occupancies[7]);
     }
